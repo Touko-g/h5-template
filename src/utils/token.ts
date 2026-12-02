@@ -1,7 +1,8 @@
 export const STORAGE_TOKEN_KEY = 'token'
 
 const TOKEN_QUERY_KEYS = ['token', 'Token', 'x-token', 'X-TOKEN']
-const APP_UA_TOKEN_PATTERN = /enen\/([^;\s]+)/i
+/* App UA 形如 enen/<token>/<安全区高度>，token 只取第一段 */
+const APP_UA_TOKEN_MARKER = 'enen/'
 
 function pickTokenFromSearch(search: string): string {
   if (!search) return ''
@@ -20,7 +21,9 @@ function pickTokenFromHash(hash: string): string {
 }
 
 function pickTokenFromUserAgent(userAgent: string): string {
-  return userAgent.match(APP_UA_TOKEN_PATTERN)?.[1]?.trim() || ''
+  const index = userAgent.indexOf(APP_UA_TOKEN_MARKER)
+  if (index < 0) return ''
+  return userAgent.slice(index + APP_UA_TOKEN_MARKER.length).split(' ')[0].split('/')[0].trim()
 }
 
 export function saveToken(token: unknown, storage: Storage = globalThis.sessionStorage): void {
